@@ -1,0 +1,87 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'ND';src:url(font700.woff2) format('woff2');font-weight:700;unicode-range:U+0900-097F,U+200C-200D,U+25CC}
+@font-face{font-family:'ND';src:url(fontlatin700.woff2) format('woff2');font-weight:700;unicode-range:U+0000-00FF}
+html,body{margin:0;background:#000;overflow:hidden}svg{display:block}
+</style></head><body>
+<svg id="s" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1920" viewBox="0 0 1080 1920">
+<defs><filter id="b18"><feGaussianBlur stdDeviation="18"/></filter><filter id="b9"><feGaussianBlur stdDeviation="9"/></filter>
+<radialGradient id="vg" cx="50%" cy="45%" r="75%"><stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.38"/></radialGradient></defs>
+<g id="cam"></g><rect width="1080" height="1920" fill="url(#vg)"/><g id="ui"></g></svg>
+<script>
+const W=1080,H=1920,NS='http://www.w3.org/2000/svg',XL='http://www.w3.org/1999/xlink';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),io=u=>{u=clamp(u,0,1);return u*u*(3-2*u)},lerp=(a,b,u)=>a+(b-a)*u;
+function el(n,a={},kids=[]){const e=document.createElementNS(NS,n);for(const k in a){if(k==='href')e.setAttributeNS(XL,'href',a[k]);else e.setAttribute(k,a[k]);}kids.forEach(c=>e.append(c));return e}
+const IMG={ganga:[666,1400],shantanu:[558,1400],vasishtha:[613,1400],bhishma:[633,1400]};
+let T=null, scenes=[], ready=false;
+const GY=1790;
+// scene plan: set, plate offset ox, camera, characters
+const PLAN={
+ b1:{set:'ganga',ox:0,cam:[1.05,1.13,590,620,960,990],ch:[{k:'ganga',x:290,h:1000,spk:[0],enter:110},{k:'shantanu',x:800,h:1000,spk:[1]}],fx:'spark'},
+ b2:{set:'sumeru',ox:950,cam:[1.06,1.12,540,560,960,985],ch:[{k:'vasishtha',x:540,h:1300,spk:[0,1],enter:120}],fx:'none'},
+ b3:{set:'sumeru',ox:950,cam:[1.10,1.24,540,540,1010,930],ch:[{k:'vasishtha',x:540,h:1300,spk:[0,1]}],fx:'rays'},
+ b4:{set:'svarga',ox:900,cam:[1.05,1.14,540,560,960,985],ch:[{k:'ganga',x:540,h:1300,spk:[],enter:-120}],fx:'spark'},
+ b5:{set:'ganga',ox:0,cam:[1.06,1.14,570,620,960,990],ch:[{k:'ganga',x:290,h:1000,spk:[1,2]},{k:'shantanu',x:800,h:1000,spk:[3]}],fx:'none'},
+ b6:{set:'ganga',ox:0,cam:[1.08,1.15,640,590,990,960],ch:[{k:'ganga',x:290,h:1000,spk:[0]},{k:'shantanu',x:800,h:1000,spk:[]}],fx:'rise'},
+ b7:{set:'hastinapura',ox:900,cam:[1.06,1.16,540,540,960,1000],ch:[{k:'shantanu',x:540,h:1300,spk:[0,1],enter:-140}],fx:'shake'},
+ b8:{set:'hastinapura',ox:900,cam:[1.06,1.12,570,540,960,985],ch:[{k:'ganga',x:290,h:1000,spk:[0,1]},{k:'shantanu',x:800,h:1000,spk:[]}],fx:'spark'},
+ b9:{set:'ganga',ox:0,cam:[1.04,1.10,560,580,970,990],ch:[{k:'ganga',x:190,h:860,spk:[0],fadeOut:'c0'},{k:'bhishma',x:540,h:860,flip:true,spk:[1]},{k:'shantanu',x:880,h:860,spk:[]}],fx:'spark'},
+ b10:{set:'hastinapura',ox:900,cam:[1.08,1.22,540,540,990,940],ch:[{k:'bhishma',x:540,h:1300,spk:[0,1,2]}],fx:'rays'},
+};
+const SETS={};function setImg(n){return 'set_'+n+'.jpg'}
+function build(tm){
+  T=tm;const cam=document.getElementById('cam');
+  tm.beats.forEach((b,i)=>{
+    const p=PLAN[b.id];const g=el('g');const world=el('g');g.append(world);
+    world.append(el('image',{href:setImg(p.set),x:-p.ox,y:0,width:2880,height:1920,preserveAspectRatio:'none'}));
+    const fxg=el('g');const chs=[];
+    p.ch.forEach(c=>{const w=IMG[c.k][0]*c.h/IMG[c.k][1];
+      const outer=el('g');const sh=el('ellipse',{cx:0,cy:0,rx:w*0.30,ry:20,fill:'#000',opacity:0.38,filter:'url(#b9)'});
+      const body=el('g');const im=el('image',{href:'cut_'+c.k+'.png',x:-w/2,y:-c.h,width:w,height:c.h});body.append(im);
+      outer.append(sh,body);world.append(outer);chs.push({c,outer,body,sh,w});});
+    world.append(fxg);
+    g.style.display='none';cam.append(g);
+    scenes.push({b,p,g,world,fxg,chs,i});
+  });
+  const ui=document.getElementById('ui');
+  const cap=el('g',{id:'cap'});const t1=el('text',{id:'c1','text-anchor':'middle',x:540,y:150}),t2=el('text',{id:'c2','text-anchor':'middle',x:540,y:200});
+  for(const t of [t1,t2]){t.setAttribute('font-family','ND, sans-serif');t.setAttribute('font-weight','700');t.setAttribute('font-size','38');t.setAttribute('fill','#fff8e8');t.setAttribute('stroke','#1a1208');t.setAttribute('stroke-width','7');t.setAttribute('paint-order','stroke');t.setAttribute('stroke-linejoin','round');cap.append(t);}
+  ui.append(cap);
+  const wm=el('text',{id:'wm',x:1030,y:92,'text-anchor':'end','font-family':'ND, sans-serif','font-weight':'700','font-size':'26',fill:'#ffffff',opacity:0.5,stroke:'#000','stroke-width':'4','paint-order':'stroke'});wm.textContent='@untoldstories-of-mahabharat';ui.append(wm);
+  ready=true;
+}
+function wrap(s){s=s.trim();if(s.length<=24)return [s,''];const words=s.split(' ');let best=0,bd=1e9;const mid=s.length/2;let pos=0;words.forEach((w,i)=>{pos+=w.length+1;const d=Math.abs(pos-mid);if(i<words.length-1&&d<bd){bd=d;best=i+1}});return [words.slice(0,best).join(' '),words.slice(best).join(' ')]}
+function render(t){
+  const dur=T.dur;
+  scenes.forEach(S=>{
+    const b=S.b,t0=b.start,t1=(S.i<scenes.length-1)?scenes[S.i+1].b.start:dur+1;
+    const vis=(t>=t0-0.3&&t<t1);S.g.style.display=vis?'':'none';if(!vis)return;
+    const op=S.i===0?1:io((t-(t0-0.3))/0.3);S.g.setAttribute('opacity',op);
+    const u=clamp((t-t0)/Math.max(0.1,(b.end-t0)),0,1);const [z0,z1,cx0,cx1,cy0,cy1]=S.p.cam;
+    const z=lerp(z0,z1,io(u)),cx=lerp(cx0,cx1,u),cy=lerp(cy0,cy1,u);
+    let sx=0,sy=0;if(S.p.fx==='shake'){const lastc=b.cues[b.cues.length-1];const d=t-lastc.start;if(d>0&&d<0.5){sx=Math.sin(d*60)*9*(1-d/0.5);sy=Math.cos(d*50)*6*(1-d/0.5)}}
+    S.world.setAttribute('transform',`translate(${540+sx},${960+sy}) scale(${z}) translate(${-cx},${-cy})`);
+    const lt=t-t0;
+    S.chs.forEach(C=>{const c=C.c;let x=c.x,y=GY,o=1;
+      if(c.enter!==undefined){const p=io(lt/0.9);x=c.x+c.enter*(1-p);if(p<1)y-=Math.abs(Math.sin(lt*9))*12*(1-p*0.4)}
+      const breath=Math.sin(t*2.1+C.w),sway=0.5*Math.sin(t*0.9+C.w*0.01);
+      let nd=0;c.spk.forEach(ci=>{const q=b.cues[ci];if(q&&t>q.start&&t<q.end)nd+=Math.sin((t-q.start)*9)*1.1});
+      if(c.fadeOut){const q=b.cues[0];o=1-io((t-(q.end-0.2))/0.9)}
+      const sY=1+0.011*breath,sX=1-0.004*breath,fl=c.flip?-1:1;
+      C.outer.setAttribute('transform',`translate(${x},${y})`);
+      C.body.setAttribute('transform',`rotate(${sway+nd}) scale(${fl*sX},${sY})`);
+      C.outer.setAttribute('opacity',clamp(o,0,1));
+    });
+    // fx
+    S.fxg.innerHTML='';const f=S.p.fx;
+    const spark=(cx,cyy,rad,n,op)=>{for(let k=0;k<n;k++){const a=k*2.399+t*0.3,p=((t*0.18+k/n)%1),r=rad*(0.25+0.75*((k*0.37)%1));S.fxg.append(el('circle',{cx:cx+Math.cos(a)*r,cy:cyy+Math.sin(a)*r*0.8-p*140,r:2.5+(k%3)*1.8,fill:'#ffe08a',opacity:op*Math.sin(p*Math.PI)}))}};
+    if(f==='spark')spark(S.chs[0].c.x,1100,420,26,0.8);
+    if(f==='rise'){const q=b.cues[1];if(t>q.start-0.2){const a=clamp((t-q.start+0.2)/1.0,0,1)*(1-clamp((t-q.end)/1.0,0,1));for(let k=0;k<14;k++){const p=((t*0.16+k*0.17)%1);S.fxg.append(el('circle',{cx:290+Math.sin(k*3+t)*160+ (k%5)*90,cy:1500-p*1100,r:3+(k%3)*2,fill:'#fff3c4',opacity:0.85*a*Math.sin(p*Math.PI)}))}}}
+    if(f==='rays'){const cx2=540,cy2=900,aa=0.9;for(let k=0;k<9;k++){const ang=-Math.PI/2+(k-4)*0.17+Math.sin(t*0.4)*0.04;S.fxg.append(el('path',{d:`M${cx2},${cy2} L${cx2+Math.cos(ang-0.045)*1300},${cy2+Math.sin(ang-0.045)*1300} L${cx2+Math.cos(ang+0.045)*1300},${cy2+Math.sin(ang+0.045)*1300}Z`,fill:'#ffd36a',opacity:0.13*aa,filter:'url(#b9)'}))}}
+  });
+  // caption
+  let line=null;T.beats.forEach(b=>b.cues.forEach(q=>{if(t>=q.start-0.05&&t<=q.end+0.25)line=q}));
+  const c1=document.getElementById('c1'),c2=document.getElementById('c2'),capg=document.getElementById('cap');
+  if(line){const [a,b]=wrap(line.text);c1.textContent=a;c2.textContent=b;const fa=clamp((t-(line.start-0.05))/0.12,0,1),fb=clamp((line.end+0.25-t)/0.12,0,1);capg.setAttribute('opacity',Math.min(fa,fb))}else{c1.textContent='';c2.textContent=''}
+}
+fetch('timing.json').then(r=>r.json()).then(tm=>{build(tm);document.fonts.load('700 38px ND','अआ abc').then(()=>{window.READY=true;});});
+</script></body></html>

@@ -11,30 +11,31 @@ html,body{margin:0;background:#000;overflow:hidden}svg{display:block}
 const W=1080,H=1920,NS='http://www.w3.org/2000/svg',XL='http://www.w3.org/1999/xlink';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),io=u=>{u=clamp(u,0,1);return u*u*(3-2*u)},lerp=(a,b,u)=>a+(b-a)*u;
 function el(n,a={},kids=[]){const e=document.createElementNS(NS,n);for(const k in a){if(k==='href')e.setAttributeNS(XL,'href',a[k]);else e.setAttribute(k,a[k]);}kids.forEach(c=>e.append(c));return e}
-const IMG={ganga:[666,1400],shantanu:[558,1400],vasishtha:[613,1400],bhishma:[633,1400]};
+const IMG={kunti:[493,1400],durvasa:[628,1400],surya:[640,1400],karna:[560,1400]};
 let T=null, scenes=[], ready=false;
 const GY=1790;
-// scene plan: set, plate offset ox, camera, characters
+// plates: yamuna ghat (feet y 1195, h 980), ganga ghat (feet y 1040, h 850). cam=[z0,z1,cx0,cx1,cy0,cy1]; cy>=960/z keeps the plate top inside frame
+const Y={set:'yamuna',gy:1195,h:980},G={set:'ganga',gy:1040,h:850};
 const PLAN={
- b1:{set:'ganga',ox:0,cam:[1.05,1.13,590,620,960,990],ch:[{k:'ganga',x:290,h:1000,spk:[0],enter:110},{k:'shantanu',x:800,h:1000,spk:[1]}],fx:'spark'},
- b2:{set:'sumeru',ox:950,cam:[1.06,1.12,540,560,960,985],ch:[{k:'vasishtha',x:540,h:1300,spk:[0,1],enter:120}],fx:'none'},
- b3:{set:'sumeru',ox:950,cam:[1.10,1.24,540,540,1010,930],ch:[{k:'vasishtha',x:540,h:1300,spk:[0,1]}],fx:'rays'},
- b4:{set:'svarga',ox:900,cam:[1.05,1.14,540,560,960,985],ch:[{k:'ganga',x:540,h:1300,spk:[],enter:-120}],fx:'spark'},
- b5:{set:'ganga',ox:0,cam:[1.06,1.14,570,620,960,990],ch:[{k:'ganga',x:290,h:1000,spk:[1,2]},{k:'shantanu',x:800,h:1000,spk:[3]}],fx:'none'},
- b6:{set:'ganga',ox:0,cam:[1.08,1.15,640,590,990,960],ch:[{k:'ganga',x:290,h:1000,spk:[0]},{k:'shantanu',x:800,h:1000,spk:[]}],fx:'rise'},
- b7:{set:'hastinapura',ox:900,cam:[1.06,1.16,540,540,960,1000],ch:[{k:'shantanu',x:540,h:1300,spk:[0,1],enter:-140}],fx:'shake'},
- b8:{set:'hastinapura',ox:900,cam:[1.06,1.12,570,540,960,985],ch:[{k:'ganga',x:290,h:1000,spk:[0,1]},{k:'shantanu',x:800,h:1000,spk:[]}],fx:'spark'},
- b9:{set:'ganga',ox:0,cam:[1.04,1.10,560,580,970,990],ch:[{k:'ganga',x:190,h:860,spk:[0],fadeOut:'c0'},{k:'bhishma',x:540,h:860,flip:true,spk:[1]},{k:'shantanu',x:880,h:860,spk:[]}],fx:'spark'},
- b10:{set:'hastinapura',ox:900,cam:[1.08,1.22,540,540,990,940],ch:[{k:'bhishma',x:540,h:1300,spk:[0,1,2]}],fx:'rays'},
+ b1:{...Y,cam:[1.12,1.18,1700,1670,860,820],ch:[{k:'karna',x:1520,spk:[],enter:-70},{k:'kunti',x:1850,spk:[0,1]}],fx:'none'},
+ b2:{...Y,cam:[1.12,1.18,1660,1700,860,820],ch:[{k:'kunti',x:1470,flip:true,spk:[1],enter:-120},{k:'durvasa',x:1860,spk:[0]}],fx:'none'},
+ b3:{...Y,cam:[1.14,1.20,1700,1760,850,810],ch:[{k:'kunti',x:1500,flip:true,spk:[],nod:true},{k:'durvasa',x:1860,spk:[1]}],fx:'spark'},
+ b4:{...Y,cam:[1.12,1.2,1720,1700,860,810],ch:[{k:'kunti',x:1700,spk:[0,1]},{k:'durvasa',x:1950,spk:[],fadeOut:'c0'}],fx:'spark'},
+ b5:{...G,cam:[1.22,1.26,2000,1900,790,775],ch:[{k:'kunti',x:2150,spk:[0,1,2],enter:260}],fx:'rays'},
+ b6:{...G,cam:[1.22,1.26,1960,2000,790,775],ch:[{k:'surya',x:1740,flip:true,spk:[0],enter:-200},{k:'kunti',x:2200,spk:[1]}],fx:'glow'},
+ b7:{...G,cam:[1.22,1.26,1980,1940,790,775],ch:[{k:'surya',x:1740,flip:true,spk:[0,1]},{k:'kunti',x:2200,spk:[]}],fx:'glow'},
+ b8:{...Y,cam:[1.12,1.2,1700,1700,860,810],ch:[{k:'kunti',x:1700,spk:[0,1]}],fx:'spark'},
+ b9:{...Y,cam:[1.14,1.2,1560,1450,850,810],ch:[{k:'kunti',x:1500,flip:true,spk:[0,1]}],fx:'rise'},
+ b10:{...G,cam:[1.22,1.26,2050,2050,790,775],ch:[{k:'karna',x:2050,spk:[0,1,2],enter:-240}],fx:'rays'},
 };
 const SETS={};function setImg(n){return 'set_'+n+'.jpg'}
 function build(tm){
   T=tm;const cam=document.getElementById('cam');
   tm.beats.forEach((b,i)=>{
     const p=PLAN[b.id];const g=el('g');const world=el('g');g.append(world);
-    world.append(el('image',{href:setImg(p.set),x:-p.ox,y:0,width:2880,height:1920,preserveAspectRatio:'none'}));
+    world.append(el('image',{href:setImg(p.set),x:0,y:0,width:2880,height:1920,preserveAspectRatio:'none'}));
     const fxg=el('g');const chs=[];
-    p.ch.forEach(c=>{const w=IMG[c.k][0]*c.h/IMG[c.k][1];
+    p.ch.forEach(c=>{c.h=c.h||p.h;const w=IMG[c.k][0]*c.h/IMG[c.k][1];
       const outer=el('g');const sh=el('ellipse',{cx:0,cy:0,rx:w*0.30,ry:20,fill:'#000',opacity:0.38,filter:'url(#b9)'});
       const body=el('g');const im=el('image',{href:'cut_'+c.k+'.png',x:-w/2,y:-c.h,width:w,height:c.h});body.append(im);
       outer.append(sh,body);world.append(outer);chs.push({c,outer,body,sh,w});});
@@ -61,7 +62,7 @@ function render(t){
     let sx=0,sy=0;if(S.p.fx==='shake'){const lastc=b.cues[b.cues.length-1];const d=t-lastc.start;if(d>0&&d<0.5){sx=Math.sin(d*60)*9*(1-d/0.5);sy=Math.cos(d*50)*6*(1-d/0.5)}}
     S.world.setAttribute('transform',`translate(${540+sx},${960+sy}) scale(${z}) translate(${-cx},${-cy})`);
     const lt=t-t0;
-    S.chs.forEach(C=>{const c=C.c;let x=c.x,y=GY,o=1;
+    S.chs.forEach(C=>{const c=C.c;let x=c.x,y=S.p.gy,o=1;
       if(c.enter!==undefined){const p=io(lt/0.9);x=c.x+c.enter*(1-p);if(p<1)y-=Math.abs(Math.sin(lt*9))*12*(1-p*0.4)}
       const breath=Math.sin(t*2.1+C.w),sway=0.5*Math.sin(t*0.9+C.w*0.01);
       let nd=0;c.spk.forEach(ci=>{const q=b.cues[ci];if(q&&t>q.start&&t<q.end)nd+=Math.sin((t-q.start)*9)*1.1});
@@ -74,9 +75,11 @@ function render(t){
     // fx
     S.fxg.innerHTML='';const f=S.p.fx;
     const spark=(cx,cyy,rad,n,op)=>{for(let k=0;k<n;k++){const a=k*2.399+t*0.3,p=((t*0.18+k/n)%1),r=rad*(0.25+0.75*((k*0.37)%1));S.fxg.append(el('circle',{cx:cx+Math.cos(a)*r,cy:cyy+Math.sin(a)*r*0.8-p*140,r:2.5+(k%3)*1.8,fill:'#ffe08a',opacity:op*Math.sin(p*Math.PI)}))}};
-    if(f==='spark')spark(S.chs[0].c.x,1100,420,26,0.8);
-    if(f==='rise'){const q=b.cues[1];if(t>q.start-0.2){const a=clamp((t-q.start+0.2)/1.0,0,1)*(1-clamp((t-q.end)/1.0,0,1));for(let k=0;k<14;k++){const p=((t*0.16+k*0.17)%1);S.fxg.append(el('circle',{cx:290+Math.sin(k*3+t)*160+ (k%5)*90,cy:1500-p*1100,r:3+(k%3)*2,fill:'#fff3c4',opacity:0.85*a*Math.sin(p*Math.PI)}))}}}
-    if(f==='rays'){const cx2=540,cy2=900,aa=0.9;for(let k=0;k<9;k++){const ang=-Math.PI/2+(k-4)*0.17+Math.sin(t*0.4)*0.04;S.fxg.append(el('path',{d:`M${cx2},${cy2} L${cx2+Math.cos(ang-0.045)*1300},${cy2+Math.sin(ang-0.045)*1300} L${cx2+Math.cos(ang+0.045)*1300},${cy2+Math.sin(ang+0.045)*1300}Z`,fill:'#ffd36a',opacity:0.13*aa,filter:'url(#b9)'}))}}
+    const C0=S.chs[0],ccx=C0.c.x,ccy=S.p.gy-0.55*C0.c.h;
+    if(f==='spark')spark(ccx,ccy,300,22,0.8);
+    if(f==='rise'){const q=b.cues[1];if(t>q.start-0.2){const a=clamp((t-q.start+0.2)/1.0,0,1)*(1-clamp((t-q.end)/1.0,0,1));for(let k=0;k<14;k++){const p=((t*0.16+k*0.17)%1);S.fxg.append(el('circle',{cx:ccx-200+Math.sin(k*3+t)*120+(k%5)*90,cy:S.p.gy+120-p*500,r:3+(k%3)*2,fill:'#fff3c4',opacity:0.85*a*Math.sin(p*Math.PI)}))}}}
+    if(f==='rays'){const aa=0.9;for(let k=0;k<9;k++){const ang=-Math.PI/2+(k-4)*0.17+Math.sin(t*0.4)*0.04;S.fxg.append(el('path',{d:`M${ccx},${ccy} L${ccx+Math.cos(ang-0.045)*1300},${ccy+Math.sin(ang-0.045)*1300} L${ccx+Math.cos(ang+0.045)*1300},${ccy+Math.sin(ang+0.045)*1300}Z`,fill:'#ffd36a',opacity:0.12*aa,filter:'url(#b9)'}))}}
+    if(f==='glow'){const q=b.cues[0];const a=clamp((t-b.start)/0.6,0,1);S.fxg.append(el('circle',{cx:ccx,cy:ccy,r:420+Math.sin(t*2)*18,fill:'#ffcf5a',opacity:0.16*a,filter:'url(#b18)'}));spark(ccx,ccy,380,18,0.7*a)}
   });
   // caption
   let line=null;T.beats.forEach(b=>b.cues.forEach(q=>{if(t>=q.start-0.05&&t<=q.end+0.25)line=q}));

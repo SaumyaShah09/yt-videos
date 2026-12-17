@@ -9,3 +9,7 @@ Pinned comment question:
 Devtaon ke beech bhesh badalkar baitha woh asur kaun tha? Comment mein naam likhiye!
 
 Scheduled time: 2026-12-17 20:25 IST (14:55 UTC), YouTube + Instagram
+
+YouTube: https://www.youtube.com/shorts/dfpJUtnBy5c (private, scheduled publishAt 2026-12-17T14:55:00Z = 8:25 PM IST)
+Instagram: NOT SCHEDULED. Buffer refused create_post: "First comment requires a paid plan." No post was created.
+Directory doc: NOT UPDATED (Zapier has no Google Drive connection). Full replacement HTML with the new row is in directory-update.html in this folder.

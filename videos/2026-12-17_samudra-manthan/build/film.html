@@ -1,0 +1,114 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'ND';src:url(font700.woff2) format('woff2');font-weight:700;unicode-range:U+0900-097F,U+200C-200D,U+25CC}
+@font-face{font-family:'ND';src:url(fontlatin700.woff2) format('woff2');font-weight:700;unicode-range:U+0000-00FF}
+html,body{margin:0;background:#000;overflow:hidden}svg{display:block}
+</style></head><body>
+<svg id="s" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1920" viewBox="0 0 1080 1920">
+<defs><filter id="b18"><feGaussianBlur stdDeviation="18"/></filter><filter id="b9"><feGaussianBlur stdDeviation="9"/></filter>
+<radialGradient id="vg" cx="50%" cy="45%" r="75%"><stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.38"/></radialGradient></defs>
+<g id="cam"></g><rect width="1080" height="1920" fill="url(#vg)"/><g id="ui"></g></svg>
+<script>
+const W=1080,H=1920,NS='http://www.w3.org/2000/svg',XL='http://www.w3.org/1999/xlink';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),io=u=>{u=clamp(u,0,1);return u*u*(3-2*u)},lerp=(a,b,u)=>a+(b-a)*u;
+function el(n,a={},kids=[]){const e=document.createElementNS(NS,n);for(const k in a){if(k==='href')e.setAttributeNS(XL,'href',a[k]);else e.setAttribute(k,a[k]);}kids.forEach(c=>e.append(c));return e}
+const IMG={durvasa:[628,1400],indra:[943,1400],vishnu:[813,1400],vasuki:[510,1400],shiva:[610,1400],lakshmi:[506,1400],mohini:[579,1400]};
+let T=null, scenes=[], ready=false;
+const GY=1790;
+// cam: [z0,z1,cx0,cx1]; cy auto so feet sit near screen y 1865
+const PLAN={
+ b1:{set:'ocean',ox:150,cam:[1.14,1.22,480,460],ch:[{k:'shiva',x:360,h:1050}],fx:['smoke','throat']},
+ b2:{set:'svarga',ox:620,cam:[1.12,1.15,540,560],ch:[{k:'durvasa',x:250,h:960,spk:[0],enter:-160},{k:'indra',x:770,h:960,spk:[1]}],fx:['spark']},
+ b3:{set:'svarga',ox:620,cam:[1.14,1.22,470,520],ch:[{k:'durvasa',x:250,h:960,spk:[0]},{k:'indra',x:770,h:960,spk:[],dimAt:1}],fx:['shake0','dim1']},
+ b4:{set:'sumeru',ox:150,cam:[1.12,1.20,540,540],ch:[{k:'vishnu',x:540,h:1050,spk:[1,2],enter:-120}],fx:['rays']},
+ b5:{set:'ocean',ox:150,cam:[1.13,1.20,500,690],ch:[{k:'vasuki',x:300,h:1050,spk:[0]}],fx:['churn','shakeS']},
+ b6:{set:'ocean',ox:150,cam:[1.14,1.24,600,500],ch:[{k:'vasuki',x:300,h:1050}],fx:['churn','poison']},
+ b7:{set:'ocean',ox:1800,cam:[1.13,1.22,560,580],ch:[{k:'shiva',x:760,h:1060,enter:200}],fx:['poisonFade','throat7']},
+ b8:{set:'ocean',ox:300,cam:[1.12,1.18,520,470],ch:[{k:'lakshmi',x:420,h:1020,rise:1}],fx:['moon','spark']},
+ b9:{set:'ocean',ox:1800,cam:[1.13,1.20,580,570],ch:[{k:'vishnu',x:690,h:1020,outAt:2},{k:'mohini',x:720,h:1020,inAt:2}],fx:['pot','sparkIn2']},
+ b10:{set:'svarga',ox:620,cam:[1.12,1.22,540,520],ch:[{k:'mohini',x:270,h:960,spk:[0]},{k:'indra',x:780,h:960}],fx:['spark','dim1x']},
+};
+function setImg(n){return 'set_'+n+'.jpg'}
+function build(tm){
+  T=tm;const cam=document.getElementById('cam');
+  tm.beats.forEach((b,i)=>{
+    const p=PLAN[b.id];const g=el('g');const world=el('g');g.append(world);
+    world.append(el('image',{href:setImg(p.set),x:-p.ox,y:0,width:2880,height:1920,preserveAspectRatio:'none'}));
+    const back=el('g');world.append(back);
+    const chs=[];
+    p.ch.forEach(c=>{const w=IMG[c.k][0]*c.h/IMG[c.k][1];
+      const outer=el('g');const sh=el('ellipse',{cx:0,cy:0,rx:w*0.30,ry:20,fill:'#000',opacity:0.38,filter:'url(#b9)'});
+      const body=el('g');const im=el('image',{href:'cut_'+c.k+'.png',x:-w/2,y:-c.h,width:w,height:c.h});body.append(im);
+      outer.append(sh,body);world.append(outer);chs.push({c,outer,body,sh,w});});
+    const fxg=el('g');world.append(fxg);
+    const dimr=el('rect',{x:-3000,y:-3000,width:9000,height:9000,fill:'#0b0716',opacity:0});g.append(dimr);
+    g.style.display='none';cam.append(g);
+    scenes.push({b,p,g,world,back,fxg,dimr,chs,i});
+  });
+  const ui=document.getElementById('ui');
+  const cap=el('g',{id:'cap'});const t1=el('text',{id:'c1','text-anchor':'middle',x:540,y:150}),t2=el('text',{id:'c2','text-anchor':'middle',x:540,y:200});
+  for(const t of [t1,t2]){t.setAttribute('font-family','ND, sans-serif');t.setAttribute('font-weight','700');t.setAttribute('font-size','38');t.setAttribute('fill','#fff8e8');t.setAttribute('stroke','#1a1208');t.setAttribute('stroke-width','7');t.setAttribute('paint-order','stroke');t.setAttribute('stroke-linejoin','round');cap.append(t);}
+  ui.append(cap);
+  const wm=el('text',{id:'wm',x:1030,y:92,'text-anchor':'end','font-family':'ND, sans-serif','font-weight':'700','font-size':'26',fill:'#ffffff',opacity:0.5,stroke:'#000','stroke-width':'4','paint-order':'stroke'});wm.textContent='@untoldstories-of-mahabharat';ui.append(wm);
+  ready=true;
+}
+function wrap(s){s=s.trim();if(s.length<=24)return [s,''];const words=s.split(' ');let best=0,bd=1e9;const mid=s.length/2;let pos=0;words.forEach((w,i)=>{pos+=w.length+1;const d=Math.abs(pos-mid);if(i<words.length-1&&d<bd){bd=d;best=i+1}});return [words.slice(0,best).join(' '),words.slice(best).join(' ')]}
+function render(t){
+  const dur=T.dur;
+  scenes.forEach(S=>{
+    const b=S.b,t0=b.start,t1=(S.i<scenes.length-1)?scenes[S.i+1].b.start:dur+1;
+    const vis=(t>=t0-0.3&&t<t1);S.g.style.display=vis?'':'none';if(!vis)return;
+    const op=S.i===0?1:io((t-(t0-0.3))/0.3);S.g.setAttribute('opacity',op);
+    const u=clamp((t-t0)/Math.max(0.1,(b.end-t0)),0,1);const [z0,z1,cx0,cx1]=S.p.cam;
+    const z=lerp(z0,z1,io(u)),cx=lerp(cx0,cx1,io(u)),cy=GY-905/z;
+    const fx=S.p.fx,Q=b.cues;
+    let sx=0,sy=0;
+    const shk=(ts,amp)=>{const d=t-ts;if(d>0&&d<0.6){sx+=Math.sin(d*60)*amp*(1-d/0.6);sy+=Math.cos(d*50)*amp*0.7*(1-d/0.6)}};
+    if(fx.includes('shake0'))shk(Q[0].end-0.5,10);
+    if(fx.includes('shakeS')){sx+=Math.sin(t*23)*2.2;sy+=Math.cos(t*19)*1.6}
+    S.world.setAttribute('transform',`translate(${540+sx},${960+sy}) scale(${z}) translate(${-cx},${-cy})`);
+    const lt=t-t0;
+    S.chs.forEach(C=>{const c=C.c;let x=c.x,y=GY,o=1,ry=0;
+      if(c.enter!==undefined){const p=io(lt/1.0);x=c.x+c.enter*(1-p);if(p<1)y-=Math.abs(Math.sin(lt*9))*12*(1-p*0.4)}
+      if(c.rise){const q=Q[1];const p=io((t-(q.start-1.2))/1.4);ry=(1-p)*260;o=p}
+      const breath=Math.sin(t*2.1+C.w),sway=0.5*Math.sin(t*0.9+C.w*0.01);
+      let nd=0;(c.spk||[]).forEach(ci=>{const q=Q[ci];if(q&&t>q.start&&t<q.end)nd+=Math.sin((t-q.start)*9)*1.1});
+      if(c.outAt!==undefined){const q=Q[c.outAt];o=1-io((t-(q.start-0.4))/0.8)}
+      if(c.inAt!==undefined){const q=Q[c.inAt];o=io((t-(q.start-0.4))/0.8)}
+      const sY=1+0.011*breath,sX=1-0.004*breath,fl=c.flip?-1:1;
+      C.outer.setAttribute('transform',`translate(${x},${y})`);
+      C.body.setAttribute('transform',`translate(0,${ry}) rotate(${sway+nd}) scale(${fl*sX},${sY})`);
+      C.sh.setAttribute('opacity',ry>0?0:0.38);
+      C.outer.setAttribute('opacity',clamp(o,0,1));
+      C.x=x;
+    });
+    // dim
+    let dm=0;
+    if(fx.includes('dim1')){dm=0.42*io((t-Q[1].start)/1.2)}
+    if(fx.includes('poison')){dm=0.30*io((t-Q[0].start-0.3)/1.5)}
+    if(fx.includes('poisonFade')){dm=0.30*(1-io((t-Q[1].start)/1.5))}
+    if(fx.includes('dim1x')){dm=0.30*io((t-Q[1].start)/1.0)}
+    S.dimr.setAttribute('opacity',dm);
+    S.fxg.innerHTML='';S.back.innerHTML='';
+    const ch0=S.chs[0];
+    const spark=(cx,cyy,rad,n,op,g)=>{for(let k=0;k<n;k++){const a=k*2.399+t*0.3,p=((t*0.18+k/n)%1),r=rad*(0.25+0.75*((k*0.37)%1));(g||S.fxg).append(el('circle',{cx:cx+Math.cos(a)*r,cy:cyy+Math.sin(a)*r*0.8-p*140,r:2.5+(k%3)*1.8,fill:'#ffe08a',opacity:op*Math.sin(p*Math.PI)}))}};
+    if(fx.includes('spark'))spark(ch0.c.x,GY-ch0.c.h*0.55,420,24,0.75);
+    if(fx.includes('sparkIn2')){const q=Q[2];const a=clamp((t-q.start+0.6)/0.6,0,1)*(1-clamp((t-q.end-0.5)/1.5,0,1));spark(720,GY-560,380,34,a)}
+    if(fx.includes('rays')){const cx2=S.chs[0].c.x,cy2=GY-1100;for(let k=0;k<9;k++){const ang=-Math.PI/2+(k-4)*0.2+Math.sin(t*0.4)*0.04;S.back.append(el('path',{d:`M${cx2},${cy2} L${cx2+Math.cos(ang-0.05)*1300},${cy2+Math.sin(ang-0.05)*1300} L${cx2+Math.cos(ang+0.05)*1300},${cy2+Math.sin(ang+0.05)*1300}Z`,fill:'#ffe9a8',opacity:0.16,filter:'url(#b9)'}))}}
+    const smoke=(amt,cxs)=>{for(let k=0;k<16;k++){const p=((t*0.07+k/16)%1);const xx=cxs+Math.sin(k*2.3+t*0.5)*380+(k%4-1.5)*120;const yy=1500-p*1300;S.back.append(el('ellipse',{cx:xx,cy:yy,rx:120+p*160,ry:80+p*110,fill:k%3?'#2a1838':'#3b2a4e',opacity:amt*0.55*Math.sin(p*Math.PI),filter:'url(#b18)'}))}};
+    if(fx.includes('smoke'))smoke(1,700);
+    if(fx.includes('poison')){const a=io((t-Q[0].start)/1.2);smoke(a,800)}
+    if(fx.includes('poisonFade')){const a=1-io((t-Q[0].end)/2.0);smoke(a,500)}
+    const throat=(C,a)=>{const w=C.w,h=C.c.h;const tx=C.x-w/2+0.56*w,ty=GY-h*(1-0.185);S.fxg.append(el('circle',{cx:tx,cy:ty,r:46+6*Math.sin(t*5),fill:'#4fa3ff',opacity:0.45*a,filter:'url(#b18)'}))};
+    if(fx.includes('throat'))throat(ch0,0.6+0.4*Math.sin(t*3));
+    if(fx.includes('throat7')){const q=Q[1];throat(ch0,io((t-q.start)/1.0))}
+    if(fx.includes('churn')){const mx=1290,my=1240;for(let k=0;k<7;k++){const r=170+k*55;const a0=t*(1.6-k*0.12)+k;S.fxg.append(el('path',{d:`M${mx+Math.cos(a0)*r},${my+Math.sin(a0)*r*0.32} A${r},${r*0.32} 0 0 1 ${mx+Math.cos(a0+1.6)*r},${my+Math.sin(a0+1.6)*r*0.32}`,fill:'none',stroke:'#fffaf0',"stroke-width":10-k,opacity:0.55,filter:'url(#b9)'}))}}
+    if(fx.includes('moon')){const a=io((t-Q[0].start)/1.5);S.back.append(el('circle',{cx:760,cy:380,r:90,fill:'#fffbe8',opacity:0.85*a,filter:'url(#b9)'}));S.back.append(el('circle',{cx:760,cy:380,r:170,fill:'#fff6cc',opacity:0.25*a,filter:'url(#b18)'}))}
+    if(fx.includes('pot')){const q=Q[0];const a=io((t-q.start)/1.0)*(1-io((t-Q[1].end)/0.8));S.back.append(el('circle',{cx:360,cy:1150,r:120,fill:'#fff1b0',opacity:0.5*a,filter:'url(#b18)'}));for(let k=0;k<10;k++){const p=((t*0.25+k/10)%1);S.back.append(el('circle',{cx:360+Math.sin(k*1.7)*70,cy:1220-p*260,r:4,fill:'#fff4c0',opacity:a*Math.sin(p*Math.PI)}))}}
+  });
+  // caption
+  let line=null;T.beats.forEach(b=>b.cues.forEach(q=>{if(t>=q.start-0.05&&t<=q.end+0.25)line=q}));
+  const c1=document.getElementById('c1'),c2=document.getElementById('c2'),capg=document.getElementById('cap');
+  if(line){const [a,b]=wrap(line.text);c1.textContent=a;c2.textContent=b;const fa=clamp((t-(line.start-0.05))/0.12,0,1),fb=clamp((line.end+0.25-t)/0.12,0,1);capg.setAttribute('opacity',Math.min(fa,fb))}else{c1.textContent='';c2.textContent=''}
+}
+fetch('timing.json').then(r=>r.json()).then(tm=>{build(tm);document.fonts.load('700 38px ND','अआ abc').then(()=>{window.READY=true;});});
+</script></body></html>

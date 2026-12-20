@@ -9,3 +9,7 @@ Pinned comment question:
 Agar aap Bhim ki jagah hote, toh kya chup reh paate? Comment mein likhiye!
 
 Scheduled time: 2026-12-20 20:25 IST (14:55 UTC), YouTube + Instagram
+
+YouTube: https://www.youtube.com/shorts/ObD-UHXdck8 (private, scheduled publishAt 2026-12-20T14:55:00Z = 8:25 PM IST)
+Instagram: NOT SCHEDULED. Buffer refused create_post: "First comment requires a paid plan." No post was created.
+Directory doc: NOT UPDATED (Zapier has no default Google Drive connection for Make API Mutating Request). Full replacement HTML with all 23 rows is in directory-update.html in this folder.

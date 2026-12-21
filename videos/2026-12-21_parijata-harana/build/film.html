@@ -1,0 +1,163 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'ND';src:url(font700.woff2) format('woff2');font-weight:700;unicode-range:U+0900-097F,U+200C-200D,U+25CC}
+@font-face{font-family:'ND';src:url(fontlatin700.woff2) format('woff2');font-weight:700;unicode-range:U+0000-00FF}
+html,body{margin:0;background:#000;overflow:hidden}svg{display:block}
+</style></head><body>
+<svg id="s" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1920" viewBox="0 0 1080 1920">
+<defs><filter id="b18"><feGaussianBlur stdDeviation="18"/></filter><filter id="b9"><feGaussianBlur stdDeviation="9"/></filter><filter id="b4"><feGaussianBlur stdDeviation="4"/></filter>
+<radialGradient id="vg" cx="50%" cy="45%" r="75%"><stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.38"/></radialGradient>
+<linearGradient id="cupG" x1="0" x2="1"><stop offset="0" stop-color="#a87a1e"/><stop offset="0.5" stop-color="#ffe08a"/><stop offset="1" stop-color="#9a6c14"/></linearGradient></defs>
+<g id="cam"></g><rect width="1080" height="1920" fill="url(#vg)"/><g id="ui"></g></svg>
+<script>
+const W=1080,H=1920,NS='http://www.w3.org/2000/svg',XL='http://www.w3.org/1999/xlink';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),io=u=>{u=clamp(u,0,1);return u*u*(3-2*u)},lerp=(a,b,u)=>a+(b-a)*u;
+function el(n,a={},kids=[]){const e=document.createElementNS(NS,n);for(const k in a){if(k==='href')e.setAttributeNS(XL,'href',a[k]);else e.setAttribute(k,a[k]);}kids.forEach(c=>e.append(c));return e}
+
+const IMG={krishna:[579,1400],satyabhama:[545,1400],rukmini:[477,1400],narada:[617,1400],indra:[943,1400],garuda:[931,1400]};
+let T=null, scenes=[];
+const GY=1790;
+const SETS={dwk:{n:'dwaraka',sc:1.6,ox:0,oy:-175},dwk2:{n:'dwaraka',sc:1.6,ox:120,oy:-175},ind:{n:'indraloka',sc:1.0,ox:900,oy:0},sv:{n:'svarga',sc:1.0,ox:300,oy:0},sv2:{n:'svarga',sc:1.0,ox:1100,oy:0}};
+// native facing: krishna frontal/head left, satyabhama & rukmini & narada turned left, indra & garuda look right. flip:1 mirrors.
+const PLAN={
+ b1:[{at:0,set:'sv',tint:0.22,tintc:'#1a1440',cam:[1.16,1.22,540,560],ch:[{k:'krishna',x:290,h:1000,flip:1,glow:1},{k:'indra',x:790,h:1000,flip:1}],fx:['chakra','vajraUp','shakeS','storm']},
+     {at:1,set:'sv2',cam:[1.14,1.20,540,540],ch:[{k:'krishna',x:300,h:1000,flip:1}],tree:{x:740,up:[1,0.2]},fx:['spark']}],
+ b2:[{at:0,set:'dwk',cam:[1.14,1.19,540,540],ch:[{k:'krishna',x:290,h:1000,flip:1},{k:'narada',x:770,h:1000,enter:300}],fx:['flowerN']}],
+ b3:[{at:0,set:'dwk2',cam:[1.14,1.20,540,540],ch:[{k:'krishna',x:320,h:1000,flip:1},{k:'rukmini',x:760,h:980}],fx:['flowerGive','spark2']}],
+ b4:[{at:0,set:'dwk',cam:[1.14,1.18,540,540],ch:[{k:'satyabhama',x:310,h:980,flip:1},{k:'narada',x:770,h:1000,enter:300,spk:[1]}],fx:['darken1']}],
+ b5:[{at:0,set:'dwk2',tint:0.40,tintc:'#1a1030',cam:[1.14,1.19,540,540],ch:[{k:'krishna',x:280,h:1000,flip:1,inAt:1,walk:1,nodAt:2},{k:'satyabhama',x:760,h:980,flip:1,flipAt:1,spk:[1]}],fx:['jewels','lift2']}],
+ b6:[{at:0,set:'ind',cam:[1.14,1.19,540,540],ch:[{k:'garuda',x:540,h:1180,grp:1},{k:'krishna',x:370,h:960,flip:1,grp:1},{k:'satyabhama',x:730,h:940,grp:1}],fx:['clouds']},
+     {at:1,set:'ind',cam:[1.14,1.18,540,540],ch:[{k:'krishna',x:300,h:1000,flip:1},{k:'indra',x:790,h:1000,flip:1,enter:260,nodAt:1}],fx:['spark']}],
+ b7:[{at:0,set:'sv2',cam:[1.14,1.20,540,540],ch:[{k:'satyabhama',x:290,h:980,flip:1}],tree:{x:730},fx:['petalsT']},
+     {at:1,set:'sv2',cam:[1.14,1.18,540,540],ch:[{k:'krishna',x:270,h:1000,flip:1},{k:'garuda',x:820,h:1000,flip:0,inAt:1,inDelay:2.0,walk:1}],tree:{x:680,up:[1,0.3],toG:1},fx:[]}],
+ b8:[{at:0,set:'sv',tint:0.30,tintc:'#141a3a',cam:[1.14,1.19,540,540],ch:[{k:'krishna',x:290,h:1000,flip:1},{k:'indra',x:790,h:1000,flip:1,enter:280,spk:[0]}],fx:['storm','army']},
+     {at:1,set:'sv',tint:0.24,tintc:'#141a3a',cam:[1.14,1.18,540,540],ch:[{k:'satyabhama',x:300,h:980,flip:1}],fx:['flag','arrow','storm']}],
+ b9:[{at:0,set:'sv',tint:0.34,tintc:'#120f30',cam:[1.15,1.20,540,560],ch:[{k:'krishna',x:290,h:1000,flip:1,glow:1},{k:'indra',x:790,h:1000,flip:1,joyAt:1}],fx:['vajraUp9','chakra9','storm','lift9']}],
+ b10:[{at:0,set:'dwk',cam:[1.14,1.18,540,540],ch:[{k:'satyabhama',x:780,h:980}],tree:{x:380},fx:['petalsT']},
+      {at:1,set:'dwk2',cam:[1.14,1.18,540,540],ch:[{k:'rukmini',x:790,h:980}],tree:{x:200},fx:['petalsWind']},
+      {at:2,set:'dwk',cam:[1.14,1.20,540,540],ch:[{k:'krishna',x:560,h:1010,spk:[2]}],tree:{x:180},fx:['petalsWind','spark']}],
+};
+function build(tm){
+  T=tm;const cam=document.getElementById('cam');
+  tm.beats.forEach((b,bi)=>{
+    PLAN[b.id].forEach((p,si)=>{
+      const t0=si===0?b.start:b.cues[p.at].start-0.12;
+      const g=el('g');const world=el('g');g.append(world);
+      const SS=SETS[p.set];world.append(el('image',{href:'set_'+SS.n+'.jpg',x:-SS.ox,y:SS.oy,width:2880*SS.sc,height:1920*SS.sc,preserveAspectRatio:'none'}));
+      const tintr=el('rect',{x:-3000,y:-3000,width:9000,height:9000,fill:p.tintc||'#1a0f2e',opacity:p.tint||0});world.append(tintr);
+      const back=el('g');world.append(back);
+      const treeg=el('g');world.append(treeg);
+      const chs=[];
+      p.ch.forEach(c=>{const w=IMG[c.k][0]*c.h/IMG[c.k][1];
+        const outer=el('g');const sh=el('ellipse',{cx:0,cy:0,rx:w*0.30,ry:20,fill:'#000',opacity:0.38,filter:'url(#b9)'});
+        const body=el('g');const im=el('image',{href:'cut_'+c.k+'.png',x:-w/2,y:-c.h,width:w,height:c.h});body.append(im);
+        outer.append(sh,body);world.append(outer);chs.push({c,outer,body,sh,w});});
+      const fxg=el('g');world.append(fxg);
+      const dimr=el('rect',{x:-3000,y:-3000,width:9000,height:9000,fill:'#0b0716',opacity:0});g.append(dimr);
+      const flr=el('rect',{x:-3000,y:-3000,width:9000,height:9000,fill:'#fff6dc',opacity:0});g.append(flr);
+      g.style.display='none';cam.append(g);
+      scenes.push({b,p,g,world,back,treeg,fxg,dimr,flr,chs,t0,tintr});
+    });
+  });
+  scenes.forEach((S,i)=>{S.t1=i<scenes.length-1?scenes[i+1].t0:T.dur+1;S.i=i});
+  const ui=document.getElementById('ui');
+  const cap=el('g',{id:'cap'});const t1=el('text',{id:'c1','text-anchor':'middle',x:540,y:150}),t2=el('text',{id:'c2','text-anchor':'middle',x:540,y:200});
+  for(const t of [t1,t2]){t.setAttribute('font-family','ND, sans-serif');t.setAttribute('font-weight','700');t.setAttribute('font-size','38');t.setAttribute('fill','#fff8e8');t.setAttribute('stroke','#1a1208');t.setAttribute('stroke-width','7');t.setAttribute('paint-order','stroke');t.setAttribute('stroke-linejoin','round');cap.append(t);}
+  ui.append(cap);
+  const wm=el('text',{id:'wm',x:1030,y:92,'text-anchor':'end','font-family':'ND, sans-serif','font-weight':'700','font-size':'26',fill:'#ffffff',opacity:0.5,stroke:'#000','stroke-width':'4','paint-order':'stroke'});wm.textContent='@untoldstories-of-mahabharat';ui.append(wm);
+}
+function wrap(s){s=s.trim();if(s.length<=26)return [s,''];const words=s.split(' ');let best=0,bd=1e9;const mid=s.length/2;let pos=0;words.forEach((w,i)=>{pos+=w.length+1;const d=Math.abs(pos-mid);if(i<words.length-1&&d<bd){bd=d;best=i+1}});return [words.slice(0,best).join(' '),words.slice(best).join(' ')]}
+// parijata tree drawn in code with pack flower cut as blossoms
+function drawTree(G,x,y,s,a,lift,t){if(a<=0)return;const H=1150*s,Wd=H*1296/1300;const g=el('g',{opacity:a});
+  g.append(el('ellipse',{cx:x,cy:y+4,rx:220*s,ry:24,fill:'#000',opacity:0.35*(1-Math.min(1,lift/150)),filter:'url(#b9)'}));
+  g.append(el('ellipse',{cx:x,cy:y-lift-H*0.62,rx:Wd*0.55,ry:H*0.4,fill:'#ffe6c4',opacity:0.20+0.05*Math.sin(t*2),filter:'url(#b18)'}));
+  g.append(el('image',{href:'cut_tree.png',x:x-Wd/2,y:y-lift-H,width:Wd,height:H,transform:`rotate(${Math.sin(t*0.9)*0.6},${x},${y-lift})`}));
+  if(lift>8)g.append(el('ellipse',{cx:x,cy:y-lift-6,rx:110*s,ry:26*s,fill:'#3a2412',opacity:0.8}));
+  G.append(g)}
+function petal(G,x,y,r,rot,o){G.append(el('ellipse',{cx:x,cy:y,rx:r,ry:r*0.55,fill:'#fff4ea',stroke:'#f08a4b','stroke-width':2,opacity:o,transform:`rotate(${rot},${x},${y})`}))}
+function render(t){
+  scenes.forEach(S=>{
+    const b=S.b,t0=S.t0,t1=S.t1,Q=b.cues,p=S.p,fx=p.fx;
+    const vis=(t>=t0-0.3&&t<t1);S.g.style.display=vis?'':'none';if(!vis)return;
+    const op=S.i===0?1:io((t-(t0-0.3))/0.3);S.g.setAttribute('opacity',op);
+    const shotEnd=Math.min(t1,b.end);
+    const u=clamp((t-t0)/Math.max(0.1,(shotEnd-t0)),0,1);const [z0,z1,cx0,cx1]=p.cam;
+    const z=lerp(z0,z1,io(u)),cx=lerp(cx0,cx1,io(u)),cy=GY-905/z;
+    let sx=0,sy=0;
+    const shk=(ts,amp)=>{const d=t-ts;if(d>0&&d<0.6){sx+=Math.sin(d*60)*amp*(1-d/0.6);sy+=Math.cos(d*50)*amp*0.7*(1-d/0.6)}};
+    if(fx.includes('shakeS'))shk(t0+0.15,12);
+    S.world.setAttribute('transform',`translate(${540+sx},${960+sy}) scale(${z}) translate(${-cx},${-cy})`);
+    const lt=t-t0;
+    S.fxg.innerHTML='';S.back.innerHTML='';S.treeg.innerHTML='';
+    // group descend (garuda flight arrival)
+    const grpY=(p.ch.some(c=>c.grp))?-520*(1-io(lt/2.4)):0;
+    S.chs.forEach(C=>{const c=C.c;let x=c.x,y=GY,o=1,ry=0,rot=0;let fl=c.flip?-1:1;
+      if(c.enter!==undefined){const pp=io(lt/1.3);x=c.x+c.enter*(1-pp);if(pp<1)y-=Math.abs(Math.sin(lt*9))*12*(1-pp*0.4)}
+      if(c.grp){y+=grpY;if(grpY<-5)y+=Math.sin(t*2.2)*6}
+      if(c.flipAt!==undefined){const q=Q[c.flipAt];const pp=clamp((t-(q.start-0.2))/0.35,0,1);fl=fl*Math.cos(pp*Math.PI)}
+      if(c.inAt!==undefined){const q=Q[c.inAt];const ts=q.start-0.3+(c.inDelay||0);const pp=io((t-ts)/1.1);o=Math.min(o,pp*1.4);if(c.walk){x=c.x+(c.flip?-1:1)*-0+(x<540?-260:260)*(1-pp);if(pp<1&&pp>0)y-=Math.abs(Math.sin((t-ts)*9))*12}}
+      const breath=Math.sin(t*2.1+C.w),sway=0.5*Math.sin(t*0.9+C.w*0.01);
+      let nd=0;(c.spk||[]).forEach(ci=>{const q=Q[ci];if(q&&t>q.start&&t<q.end)nd+=Math.sin((t-q.start)*9)*1.1});
+      if(c.nodAt!==undefined){const q=Q[c.nodAt];if(t>q.start&&t<q.end)nd+=Math.sin((t-q.start)*5)*1.4}
+      if(c.joyAt!==undefined){const q=Q[c.joyAt];const d=t-q.start-0.9;if(d>0&&d<1.6)ry-=Math.abs(Math.sin(d*Math.PI*2))*14}
+      const sY=1+0.011*breath,sX=1-0.004*breath;
+      C.outer.setAttribute('transform',`translate(${x},${y})`);
+      C.body.setAttribute('transform',`translate(0,${ry}) rotate(${sway+nd+rot}) scale(${fl*sX},${sY})`);
+      C.sh.setAttribute('opacity',c.grp?0.38*io((lt-1.8)/0.6):0.38);
+      C.outer.setAttribute('opacity',clamp(o,0,1));
+      C.x=x;C.y=y;C.o=clamp(o,0,1);C.fl=c.flip?-1:1;
+    });
+    const byK=k=>S.chs.find(C=>C.c.k===k);
+    S.chs.forEach(C=>{if(!C.c.glow||C.o<=0.01)return;S.back.append(el('ellipse',{cx:C.x,cy:C.y-C.c.h*0.52,rx:C.w*0.8,ry:C.c.h*0.56,fill:'#ffe9a8',opacity:0.30*C.o*(0.9+0.1*Math.sin(t*3)),filter:'url(#b18)'}))});
+    let dm=0;
+    if(fx.includes('darken1')){dm=0.18*io((t-Q[1].start-1.5)/1.2)}
+    S.dimr.setAttribute('opacity',dm);
+    let flv=0;
+    if(S.i===0){flv=0.22*Math.exp(-Math.max(0,t-t0)*5)}
+    const spark=(cx2,cyy,rad,n,opp)=>{for(let k=0;k<n;k++){const a=k*2.399+t*0.3,pp=((t*0.18+k/n)%1),r=rad*(0.25+0.75*((k*0.37)%1));S.fxg.append(el('circle',{cx:cx2+Math.cos(a)*r,cy:cyy+Math.sin(a)*r*0.8-pp*140,r:2.5+(k%3)*1.8,fill:'#ffe08a',opacity:opp*Math.sin(pp*Math.PI)}))}};
+    // tree
+    if(p.tree){const tr=p.tree;let tx=tr.x,ty=GY,s=1.0,lift=0;
+      if(tr.up){const q=Q[tr.up[0]];const pp=io((t-(q.start+tr.up[1]))/1.0);lift=150*pp;if(pp>0&&pp<1){sx=Math.sin(t*70)*6}
+        if(pp>0&&pp<1.0)for(let k=0;k<14;k++){const d=(t-(q.start+tr.up[1]))-k*0.04;if(d>0&&d<1.2)S.fxg.append(el('circle',{cx:tx+(k-7)*22+((k*31)%20)*d*10,cy:GY-10-200*d+500*d*d,r:5+(k%3)*3,fill:'#3a2412',opacity:clamp(1-d,0,1)}))}}
+      if(tr.toG){const G2=byK('garuda');const q=Q[1];const pp=io((t-(q.start+2.6))/1.0);if(G2){tx=lerp(tx,G2.x-240,pp);lift=lerp(lift,300,pp);s=lerp(1,0.42,pp)}}
+      drawTree((tr.toG&&t>Q[1].start+2.6)?S.fxg:S.treeg,tx,ty,s,1,lift,t);
+      if(tr.up&&lift>40)spark(tx,GY-700-lift,300,18,0.7);}
+    const K=byK('krishna'),I=byK('indra'),SB=byK('satyabhama'),N=byK('narada'),R=byK('rukmini');
+    if(fx.includes('spark')){const C=K||I;if(C)spark(C.x,GY-C.c.h*0.55,380,22,0.7*C.o)}
+    // chakra (hook + b9)
+    const chakra=(a,big)=>{if(!K||a<=0)return;const cxp=K.x+170,cyp=GY-K.c.h*0.98-40*a;const r=(big?150:125)*(0.8+0.2*a);
+      S.back.append(el('circle',{cx:cxp,cy:cyp,r:r*1.6,fill:'#ffe08a',opacity:0.45*a,filter:'url(#b18)'}));
+      const sc=2*r/1010;S.fxg.append(el('image',{href:'cut_chakra.png',x:-505,y:-300,width:1010,height:600,transform:`translate(${cxp},${cyp}) rotate(${t*260}) scale(${sc},${sc*1.68})`,opacity:a}))};
+    const vajra=(a,lower)=>{if(!I||a<=0)return;const hx=I.x+68,hy=GY-I.c.h*0.86-60*a+lower*180;
+      S.back.append(el('ellipse',{cx:hx,cy:hy,rx:180,ry:110,fill:'#bfe2ff',opacity:0.5*a*(0.8+0.2*Math.sin(t*9)),filter:'url(#b18)'}));
+      S.fxg.append(el('image',{href:'cut_vajra.png',x:-946,y:-300,width:1892,height:600,transform:`translate(${hx},${hy}) rotate(-60) scale(0.15)`,opacity:a}));
+      if(a>0.5&&lower<0.5)for(let k=0;k<3;k++){const ph=(t*3+k*0.33)%1;if(ph<0.25){let d=`M${hx},${hy-60}`;let px=hx,py=hy-60;for(let j=0;j<5;j++){px+=(((k*7+j*13)%9)-4)*14;py-=50;d+=` L${px},${py}`}S.fxg.append(el('path',{d,fill:'none',stroke:'#e8f4ff','stroke-width':5,opacity:0.9*(1-ph*4)}))}}};
+    if(fx.includes('chakra'))chakra(0.75+0.25*io((t-Q[0].start-0.2)/0.6),0);
+    if(fx.includes('vajraUp'))vajra(0.4+0.6*io((t-Q[0].start)/0.6),0);
+    if(fx.includes('vajraUp9')){const low=io((t-Q[1].start-0.5)/1.0);vajra(io((t-Q[0].start-0.2)/0.7)*(1-io((t-Q[1].start-1.2)/0.8)),low)}
+    if(fx.includes('chakra9'))chakra(io((t-Q[0].start-2.0)/0.6),1);
+    if(fx.includes('storm')){const L=Math.max(0,Math.sin(t*1.7+S.i))>0.985?1:0;S.back.append(el('rect',{x:-3000,y:-3000,width:9000,height:3000+900,fill:'#202850',opacity:0.18}));
+      const lf=(t%3.3)<0.08?0.25:0;flv=Math.max(flv,lf)}
+    if(fx.includes('lift9')){const a=io((t-Q[1].start-0.6)/1.2);S.tintr.setAttribute('opacity',p.tint*(1-a));if(K)spark(540,GY-600,500,24,0.8*a)}
+    if(fx.includes('lift2')){const a=io((t-Q[2].start)/1.2);S.tintr.setAttribute('opacity',p.tint*(1-0.7*a));if(K)spark(K.x,GY-600,300,16,0.7*a)}
+    if(fx.includes('army')){const a=io((t-Q[0].start-0.6)/1.0);for(let k=0;k<6;k++){const xx=930+k*70,hh=300+(k%2)*40;S.back.append(el('path',{d:`M${xx-26},${GY-560+k*8} l26,-${hh*0.12} l26,${hh*0.12} v${hh*0.7} h-52Z`,fill:'#2a2448',opacity:0.0*a}))}}
+    if(fx.includes('clouds')){for(let k=0;k<9;k++){const pp=((t*0.5+k/9)%1);S.fxg.append(el('ellipse',{cx:(k*157)%1080,cy:200+pp*1700,rx:160+(k%3)*40,ry:50,fill:'#ffffff',opacity:0.45*Math.sin(pp*Math.PI)*(1-io((lt-1.6)/0.8)),filter:'url(#b9)'}))}}
+    // narada's flower
+    const flowerAt=(x,y,sz,a)=>{if(a<=0)return;S.back.append(el('circle',{cx:x,cy:y,r:sz*0.9,fill:'#ffe8c0',opacity:0.55*a*(0.85+0.15*Math.sin(t*4)),filter:'url(#b9)'}));S.fxg.append(el('image',{href:'cut_parijata.png',x:x-sz/2,y:y-sz/2,width:sz,height:sz,opacity:a}))};
+    if(fx.includes('flowerN')&&N&&K){const q=Q[1];const pp=io((t-(q.start+0.3))/1.4);const fx0=N.x-150,fy0=GY-560;const fx1=lerp(fx0,K.x+140,pp),fy1=lerp(fy0,GY-620,pp);flowerAt(fx1,fy1,lerp(110,170,pp),io((t-t0-0.6)/0.5));spark(fx1,fy1,160,12,0.8*pp)}
+    if(fx.includes('flowerGive')&&K&&R){const pp=io((t-(Q[0].start+1.0))/1.6);const hx=lerp(K.x+130,R.x-R.w*0.17,pp),hy=lerp(GY-620,GY-R.c.h*0.90,pp)-Math.sin(pp*Math.PI)*120;flowerAt(hx,hy,lerp(120,70,pp),1);if(pp>=1)spark(hx,hy,140,10,0.8)}
+    if(fx.includes('spark2')&&R){spark(540,GY-700,460,20,0.6*io((t-Q[1].start)/0.8))}
+    if(fx.includes('jewels')&&SB){const q=Q[0];for(let k=0;k<12;k++){const d=t-(q.start+1.2)-k*0.05;if(d<0)continue;const x0=SB.x+((k*37)%160)-80,y0=GY-SB.c.h*0.62;const yy=Math.min(GY-8,y0+700*d*d+80*d);S.fxg.append(el('circle',{cx:x0+(k%2?1:-1)*d*60,cy:yy,r:7+(k%3)*3,fill:k%3?'#f2c64a':'#d94a4a',stroke:'#7a5210','stroke-width':2}))}}
+    if(fx.includes('petalsT')&&p.tree){for(let k=0;k<14;k++){const pp=((t*0.16+k/14)%1);petal(S.fxg,p.tree.x+((k*97)%400)-200+Math.sin(t+k)*20,GY-850+pp*840,10,k*40+t*60,0.85*Math.sin(pp*Math.PI))}}
+    if(fx.includes('petalsWind')&&p.tree){for(let k=0;k<26;k++){const pp=((t*0.13+k/26)%1);const x0=p.tree.x+60;petal(S.fxg,x0+pp*820+Math.sin(t*1.3+k)*30,GY-720+((k*53)%200)+pp*560+Math.sin(t*2+k)*20,11,k*33+t*90,0.9*Math.sin(pp*Math.PI))}}
+    if(fx.includes('flag')){const pole=870,top=GY-1100;S.fxg.append(el('rect',{x:pole-6,y:top,width:12,height:1100,fill:'#b08a3a',stroke:'#6b4a1e','stroke-width':2}));S.fxg.append(el('circle',{cx:pole,cy:top-8,r:14,fill:'#e8c04a'}));const hit=Q[1].start+2.2;const d=t-hit;const fall=d>0?io(d/1.4):0;
+      const wv=Math.sin(t*5)*16;const fy=top+10+fall*700;S.fxg.append(el('path',{d:`M${pole},${fy} Q${pole-110},${fy+20+wv} ${pole-230},${fy+55} Q${pole-110},${fy+90-wv} ${pole},${fy+120} Z`,fill:'#3d5cc8',stroke:'#e8c04a','stroke-width':6,opacity:1-fall*0.6,transform:`rotate(${-fall*50},${pole},${fy+60})`}));
+      if(d>0&&d<0.6)flv=Math.max(flv,0.3*(1-d/0.6))}
+    if(fx.includes('arrow')&&SB){const ts=Q[1].start+1.4,te=Q[1].start+2.2;const pp=clamp((t-ts)/(te-ts),0,1);if(t>ts&&t<te+0.2){const ax=lerp(SB.x+160,800,pp),ay=lerp(GY-640,GY-1035,pp);S.fxg.append(el('line',{x1:ax-90,y1:ay+42,x2:ax,y2:ay,stroke:'#f3d27a','stroke-width':6}));S.fxg.append(el('path',{d:`M${ax},${ay} l-22,0 l10,18Z`,fill:'#ddd'}));S.fxg.append(el('line',{x1:ax-260,y1:ay+120,x2:ax-90,y2:ay+42,stroke:'#fff3c0','stroke-width':3,opacity:0.5}))}}
+    S.flr.setAttribute('opacity',flv);
+  });
+  let line=null;T.beats.forEach(b=>b.cues.forEach(q=>{if(t>=q.start-0.15&&t<=q.end+0.25)line=q}));
+  const c1=document.getElementById('c1'),c2=document.getElementById('c2'),capg=document.getElementById('cap');
+  if(line){const [a,b]=wrap(line.text);c1.textContent=a;c2.textContent=b;const fa=(t<0.2?1:clamp((t-(line.start-0.15))/0.12,0,1)),fb=clamp((line.end+0.25-t)/0.12,0,1);capg.setAttribute('opacity',Math.min(fa,fb))}else{c1.textContent='';c2.textContent=''}
+}
+fetch('timing.json').then(r=>r.json()).then(tm=>{build(tm);document.fonts.load('700 38px ND','अआ abc').then(()=>{window.READY=true;});});
+</script></body></html>

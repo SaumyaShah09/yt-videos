@@ -9,3 +9,7 @@ Pinned comment question:
 Krishna ne ped aisi jagah kyun lagaya ki phool Rukmini ji ke aangan mein girein? Comment mein likhiye!
 
 Scheduled time: 2026-12-21 20:25 IST (14:55 UTC), YouTube + Instagram
+
+YouTube: https://www.youtube.com/shorts/v0Hi48ZSYFw (private, scheduled publishAt 2026-12-21T14:55:00Z = 8:25 PM IST)
+Instagram: NOT SCHEDULED. Buffer refused create_post: "Invalid post: First comment requires a paid plan." No post was created.
+Directory doc: NOT UPDATED (Zapier has no Google Drive connection for Make API Mutating Request). Full replacement HTML with all 24 rows is in directory-update.html in this folder.

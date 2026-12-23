@@ -9,3 +9,8 @@ Pinned comment question:
 Maa ke liye aap sabse mushkil kaam kaun sa kar sakte hain? Comment mein likhiye!
 
 Scheduled time: 2026-12-23 20:25 IST (14:55 UTC), YouTube + Instagram
+
+YouTube title: साँप की जीभ दो हिस्सों में क्यों बँटी? Mahabharat #shorts
+YouTube: NOT UPLOADED as of 2026-12-23 00:29 UTC. The single allowed Zapier upload call returned "429 Too Many Requests". Channel checked afterwards: video not present. Not retried (one call maximum).
+Instagram: NOT SCHEDULED (depends on the YouTube schedule).
+Directory doc: no row added, because nothing was uploaded.

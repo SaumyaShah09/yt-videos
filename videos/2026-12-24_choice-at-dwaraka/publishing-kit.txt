@@ -11,3 +11,6 @@ Aap hote to kise chunte, das crore ki sena ya akele Krishna? Comment mein likhiy
 Scheduled time: 2026-12-24 20:25 IST (14:55 UTC), YouTube + Instagram
 
 YouTube title: अर्जुन ने सेना छोड़ कृष्ण को क्यों चुना? Mahabharat #shorts
+YouTube: NOT UPLOADED as of 2026-12-24 00:26 UTC. The single allowed Zapier upload call returned "429 Too Many Requests". Channel checked afterwards: video not present. Not retried (one call maximum).
+Instagram: NOT SCHEDULED (depends on the YouTube schedule).
+Directory doc: no row added, because nothing was uploaded. Zapier also has no Google Drive connection, so the doc cannot be updated until it is reconnected.

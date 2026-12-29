@@ -26,3 +26,8 @@ YouTube description:
 यह वीडियो AI आवाज़ और AI चित्रों से बनाया गया है। / Narration and illustrations are AI-generated.
 
 #shorts #mahabharat #hindistories
+
+STATUS
+YouTube: NOT UPLOADED as of 2026-12-29 00:26 UTC. The single allowed Zapier upload call returned "The server returned 429 (Too Many Requests)". Channel checked afterwards: video not present. Not retried (one call maximum).
+Instagram: NOT SCHEDULED (depends on the YouTube schedule).
+Directory doc: no row added, because nothing was uploaded.
